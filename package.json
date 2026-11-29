@@ -1,0 +1,12 @@
+{
+  "name": "saaf-hawa-urban-air-quality-assistant",
+  "version": "1.0.0",
+  "description": "GenAI-powered urban air quality assistant: live AQI, low-emission routines, indoor air hacks and sustainable swaps. Hack2Skill PromptWars Challenge 6.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx serve ."
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://geocoding-api.open-meteo.com https://air-quality-api.open-meteo.com https://generativelanguage.googleapis.com https://api.groq.com; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<meta name="description" content="Saaf Hawa turns live air-quality data into a low-emission daily routine, indoor air hacks and sustainable swaps for your family, and explains what each choice changes." />
+<title>Saaf Hawa — Urban Air Quality Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="css/style.css" />
+<script type="module" src="src/app.js"></script>
+</head>
+<body data-band="none">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-name">Saaf Hawa</span>
+    <span class="brand-sub">Urban air quality assistant</span>
+  </div>
+  <div class="tools" role="group" aria-label="Display and AI settings">
+    <button id="font-dec" type="button" class="tool-btn" aria-label="Decrease text size">A−</button>
+    <button id="font-inc" type="button" class="tool-btn" aria-label="Increase text size">A+</button>
+    <button id="contrast-toggle" type="button" class="tool-btn" aria-pressed="false">High contrast</button>
+    <button id="settings-btn" type="button" class="tool-btn">Settings</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-heading">
+    <h1 id="hero-heading">What are you breathing today, and what can your family do about it?</h1>
+    <p>Check live air quality for your city, then get a daily routine, indoor air hacks and cleaner everyday swaps matched to your home, with a plain explanation of what each choice changes.</p>
+
+    <form id="city-form" class="city-form" novalidate>
+      <label for="city-input">City</label>
+      <div class="city-row">
+        <input id="city-input" name="city" type="text" autocomplete="address-level2" maxlength="80" placeholder="For example: Delhi, Lahore, Beijing" required />
+        <button id="city-submit" type="submit" class="primary">Check air quality</button>
+        <button id="geo-btn" type="button" class="secondary">Use my location</button>
+      </div>
+    </form>
+    <p id="status" class="status info" role="status" aria-live="polite"></p>
+    <div id="place-choices" class="place-choices"></div>
+  </section>
+
+  <section id="air-section" class="block" aria-labelledby="air-heading" hidden>
+    <h2 id="air-heading" tabindex="-1">Air right now</h2>
+    <div id="reading" class="reading"></div>
+    <h3>Cleanest hours in the next 24 hours</h3>
+    <p class="muted">Best times to air the house, run errands or exercise outdoors.</p>
+    <div id="windows"></div>
+    <h3>What is in the air</h3>
+    <div id="pollutants"></div>
+  </section>
+
+  <section id="profile-section" class="block" aria-labelledby="profile-heading" hidden>
+    <h2 id="profile-heading">Tell us about your home</h2>
+    <p class="muted">These answers stay in your browser. They are only used to shape your plan.</p>
+    <form id="profile-form" novalidate>
+      <fieldset>
+        <legend>Who lives at home?</legend>
+        <label class="check"><input type="checkbox" name="children" /> Children under 12</label>
+        <label class="check"><input type="checkbox" name="elderly" /> Adults over 65</label>
+        <label class="check"><input type="checkbox" name="respiratory" /> Someone with asthma or a breathing condition</label>
+        <label class="check"><input type="checkbox" name="hasPurifier" /> We already have an air purifier</label>
+      </fieldset>
+      <div class="fields">
+        <div>
+          <label for="commute">How do you usually commute?</label>
+          <select id="commute" name="commute">
+            <option value="">Skip</option>
+            <option value="car">Car</option>
+            <option value="two_wheeler">Motorbike / scooter</option>
+            <option value="bus">Bus</option>
+            <option value="metro">Metro / train</option>
+            <option value="cycle_walk">Cycle / walk</option>
+          </select>
+        </div>
+        <div>
+          <label for="km">One-way distance (km)</label>
+          <input id="km" name="km" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="For example: 10" />
+        </div>
+        <div>
+          <label for="cooking">What do you cook with?</label>
+          <select id="cooking" name="cooking">
+            <option value="">Skip</option>
+            <option value="lpg">LPG / gas</option>
+            <option value="electric">Electric / induction</option>
+            <option value="biomass">Wood, dung or coal</option>
+          </select>
+        </div>
+        <div>
+          <label for="language">Plan language</label>
+          <select id="language" name="language">
+            <option value="English">English</option>
+            <option value="Hindi">हिन्दी (Hindi, needs an AI key)</option>
+          </select>
+        </div>
+      </div>
+      <button id="plan-submit" type="submit" class="primary">Build my plan</button>
+    </form>
+  </section>
+
+  <section id="plan-section" class="block" aria-labelledby="plan-heading" hidden>
+    <div class="plan-head">
+      <h2 id="plan-heading" tabindex="-1">Your plan</h2>
+      <button id="speak-btn" type="button" class="secondary">Read plan aloud</button>
+    </div>
+    <div id="plan"></div>
+    <h3>What your commute choice changes</h3>
+    <div id="impact"></div>
+  </section>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-heading">
+  <form method="dialog">
+    <h2 id="settings-heading">Settings</h2>
+    <p>Air data works without any key. For a fully personalised plan, add a free API key from <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Groq</a> or <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>. It is kept for this browser tab only and is sent only to the provider you pick.</p>
+    <label for="provider-input">AI provider</label>
+    <select id="provider-input">
+      <option value="groq">Groq</option>
+      <option value="gemini">Gemini</option>
+    </select>
+    <label for="key-input">API key</label>
+    <input id="key-input" type="password" autocomplete="off" spellcheck="false" />
+    <label for="model-input">Model name (optional)</label>
+    <input id="model-input" type="text" autocomplete="off" spellcheck="false" placeholder="Leave empty to use the default" />
+    <div class="dialog-actions">
+      <button type="button" id="key-clear" class="secondary">Remove key</button>
+      <button value="cancel" class="secondary">Cancel</button>
+      <button value="save" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="site-footer">
+  <p><strong>Not medical advice.</strong> Saaf Hawa gives general guidance. If you or someone at home has trouble breathing, chest pain or severe symptoms, see a doctor.</p>
+  <p>Air-quality data by <a href="https://open-meteo.com/" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0). WHO guideline values are the 2021 24-hour figures. Commute emissions use rounded, indicative factors.</p>
+  <p>Built for Hack2Skill PromptWars, Challenge 6: Urban Air Quality Assistant.</p>
+</footer>
+</body>
+</html>
